@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="780" fill="#ffffff"/>
+
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2933">Viewing Service — Arquitectura interna e integración (RealtyHub)</text>
+
+  <!-- External: Lead Service -->
+  <rect x="30" y="90" width="190" height="80" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="125" y="122" text-anchor="middle" font-size="14" font-weight="600" fill="#3730a3">Lead Service</text>
+  <text x="125" y="142" text-anchor="middle" font-size="11" fill="#4338ca">publica lead.assigned</text>
+
+  <!-- External: Panel de agentes -->
+  <rect x="30" y="620" width="190" height="80" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="125" y="652" text-anchor="middle" font-size="14" font-weight="600" fill="#3730a3">Panel de Agentes</text>
+  <text x="125" y="670" text-anchor="middle" font-size="11" fill="#4338ca">Next.js (vía API Gateway)</text>
+  <text x="125" y="686" text-anchor="middle" font-size="11" fill="#4338ca">REST síncrono</text>
+
+  <!-- Message broker -->
+  <rect x="30" y="330" width="190" height="90" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="125" y="360" text-anchor="middle" font-size="14" font-weight="600" fill="#92400e">Broker de eventos</text>
+  <text x="125" y="378" text-anchor="middle" font-size="11" fill="#92400e">Redis Pub/Sub</text>
+  <text x="125" y="394" text-anchor="middle" font-size="11" fill="#92400e">(lead.assigned,</text>
+  <text x="125" y="408" text-anchor="middle" font-size="11" fill="#92400e">viewing.*)</text>
+
+  <!-- Viewing Service outer box -->
+  <rect x="290" y="80" width="620" height="640" rx="14" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+  <text x="600" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Viewing Service (microservicio independiente)</text>
+
+  <!-- API layer -->
+  <rect x="320" y="130" width="560" height="150" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="600" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Capa API / Controladores (FastAPI routers)</text>
+  <text x="345" y="178" font-size="12" fill="#1e3a8a">POST   /viewings</text>
+  <text x="345" y="198" font-size="12" fill="#1e3a8a">GET    /viewings?lead_id=&amp;property_id=&amp;agent_id=&amp;status</text>
+  <text x="345" y="218" font-size="12" fill="#1e3a8a">GET    /viewings/{id}</text>
+  <text x="345" y="238" font-size="12" fill="#1e3a8a">PUT    /viewings/{id}          (reprogramar)</text>
+  <text x="345" y="258" font-size="12" fill="#1e3a8a">PATCH  /viewings/{id}/status   (cambiar estado)</text>
+  <text x="640" y="258" font-size="12" fill="#1e3a8a">DELETE /viewings/{id}</text>
+
+  <!-- Business logic layer -->
+  <rect x="320" y="300" width="560" height="130" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="600" y="324" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">Capa de Lógica de Negocio (crud.py)</text>
+  <text x="345" y="350" font-size="12" fill="#14532d">- Detección de solapes: mismo agente u ocupación simultánea de la propiedad</text>
+  <text x="345" y="370" font-size="12" fill="#14532d">- Máquina de estados: scheduled → completed / cancelled / no_show</text>
+  <text x="345" y="390" font-size="12" fill="#14532d">- Reglas: no reprogramar / no borrar visitas ya completadas</text>
+  <text x="345" y="410" font-size="12" fill="#14532d">- Publica eventos viewing.scheduled y viewing.completed</text>
+
+  <!-- Data access layer -->
+  <rect x="320" y="450" width="560" height="110" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="600" y="474" text-anchor="middle" font-size="14" font-weight="700" fill="#831843">Capa de Acceso a Datos (SQLAlchemy ORM)</text>
+  <text x="345" y="500" font-size="12" fill="#831843">Modelo Viewing: id, lead_id, property_id, agent_id, scheduled_at,</text>
+  <text x="345" y="520" font-size="12" fill="#831843">duration_minutes, status, notes, created_at, updated_at</text>
+  <text x="345" y="542" font-size="12" fill="#831843">Sesión por request vía Dependency Injection (get_db)</text>
+
+  <!-- Own DB -->
+  <rect x="470" y="590" width="260" height="80" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <ellipse cx="600" cy="600" rx="130" ry="10" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <text x="600" y="632" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Viewing DB</text>
+  <text x="600" y="652" text-anchor="middle" font-size="12" fill="#1e293b">SQLite (propia, no compartida)</text>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <!-- Lead Service -> Broker -->
+  <path d="M125,170 L125,330" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Broker -> Viewing Service API -->
+  <path d="M220,375 C 260,375 260,205 320,205" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="235" y="290" font-size="11" fill="#92400e">consume lead.assigned</text>
+
+  <!-- Viewing Service business logic -> Broker (publishes) -->
+  <path d="M320,365 C 260,365 260,395 220,395" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="225" y="440" font-size="11" fill="#166534">publica viewing.scheduled</text>
+  <text x="225" y="454" font-size="11" fill="#166534">viewing.completed</text>
+
+  <!-- Panel de agentes -> API layer -->
+  <path d="M125,620 C 125,500 200,250 320,220" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="130" y="560" font-size="11" fill="#4338ca">REST /viewings*</text>
+
+  <!-- API -> Logic -->
+  <path d="M600,280 L600,300" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Logic -> Data access -->
+  <path d="M600,430 L600,450" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Data access -> DB -->
+  <path d="M600,560 L600,590" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Consumers on the right -->
+  <rect x="960" y="200" width="200" height="80" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="1060" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#991b1b">Notification Service</text>
+  <text x="1060" y="252" text-anchor="middle" font-size="11" fill="#991b1b">consume viewing.scheduled</text>
+  <text x="1060" y="266" text-anchor="middle" font-size="11" fill="#991b1b">y viewing.completed</text>
+
+  <rect x="960" y="320" width="200" height="80" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="1060" y="352" text-anchor="middle" font-size="14" font-weight="600" fill="#115e59">Analytics Service</text>
+  <text x="1060" y="372" text-anchor="middle" font-size="11" fill="#115e59">ETL de solo lectura sobre</text>
+  <text x="1060" y="386" text-anchor="middle" font-size="11" fill="#115e59">eventos de visitas</text>
+
+  <path d="M880,240 L960,240" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M880,360 L960,360" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <rect x="900" y="620" width="270" height="90" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="915" y="640" font-size="12" font-weight="700" fill="#334155">Leyenda</text>
+  <line x1="915" y1="655" x2="945" y2="655" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="952" y="659" font-size="11" fill="#334155">Comunicación interna (síncrona)</text>
+  <line x1="915" y1="675" x2="945" y2="675" stroke="#d97706" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="952" y="679" font-size="11" fill="#334155">Evento entrante (broker)</text>
+  <line x1="915" y1="695" x2="945" y2="695" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="952" y="699" font-size="11" fill="#334155">Evento saliente (broker)</text>
+</svg>
