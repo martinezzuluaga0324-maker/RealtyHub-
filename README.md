@@ -28,6 +28,19 @@ Para esta actividad, el servicio se implementó y probó como una aplicación **
 | Base de datos propia | SQLite (`viewings.db`)                       |
 | Servidor ASGI        | Uvicorn                                      |
 | Pruebas              | Pytest + FastAPI `TestClient`                |
+| Frontend             | HTML + CSS + JavaScript (vanilla), servido por FastAPI vía `StaticFiles` |
+
+## Frontend (panel de visitas)
+
+El repositorio incluye un panel web simple en [`frontend/`](frontend/) para crear, filtrar, reprogramar, cambiar de estado y eliminar visitas sin usar curl/Swagger. FastAPI lo sirve como archivos estáticos en `/ui`, en el mismo origen que la API (sin necesidad de configurar CORS para usarlo).
+
+Con el servidor corriendo (ver sección de instalación abajo), abre:
+
+```
+http://127.0.0.1:8000/ui/
+```
+
+(o simplemente `http://127.0.0.1:8000/`, que redirige a `/ui/`).
 
 > El stack general propuesto para RealtyHub es NestJS/Prisma/PostgreSQL (ver documento del proyecto). Para esta entrega puntual del microservicio se usó Python/FastAPI, permitido explícitamente por la consigna de la actividad ("el lenguaje y framework son libres"), manteniendo el mismo diseño por capas (API → lógica de negocio → acceso a datos) y el mismo contrato de eventos que tendría la implementación final.
 
@@ -147,7 +160,7 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-El servicio queda disponible en `http://127.0.0.1:8000`. Documentación interactiva autogenerada en `http://127.0.0.1:8000/docs` (Swagger UI).
+El servicio queda disponible en `http://127.0.0.1:8000`. Documentación interactiva autogenerada en `http://127.0.0.1:8000/docs` (Swagger UI). Panel web en `http://127.0.0.1:8000/ui/`.
 
 ### Ejecutar las pruebas
 
@@ -170,6 +183,10 @@ microservicio-visitas/
 │       └── viewing.py        # Esquemas Pydantic (validación de entrada/salida)
 ├── tests/
 │   └── test_viewings.py      # Pruebas automatizadas (pytest)
+├── frontend/
+│   ├── index.html             # Panel web (servido en /ui)
+│   ├── styles.css
+│   └── app.js
 ├── docs/
 │   ├── architecture.svg      # Diagrama de arquitectura
 │   └── evidencia-funcionamiento.md

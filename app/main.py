@@ -1,10 +1,16 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from .database import Base, engine
 from .routers import viewings
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,7 +24,23 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# El panel en /ui llama a la API en el mismo origen; el CORS abierto es solo
+# por si alguien abre frontend/index.html directamente (origen "null").
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(viewings.router)
+
+if FRONTEND_DIR.exists():
+    app.mount("/ui", StaticFiles(directory=FRONTEND_DIR, html=True), name="ui")
+
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse(url="/ui/")
 
 
 @app.exception_handler(RequestValidationError)
